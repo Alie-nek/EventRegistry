@@ -47,6 +47,7 @@ class Incident(db.Model):
     registration_date = db.Column(db.Date, nullable=False)
     description = db.Column(db.Text, nullable=False)
     incident_type = db.Column(db.String(128), nullable=False)
+    location = db.Column(db.String(255), nullable=True)
 
     decision = db.relationship('Decision', backref='incident', uselist=False, cascade='all, delete-orphan')
     participations = db.relationship('IncidentPerson', backref='incident', cascade='all, delete-orphan')
@@ -134,6 +135,7 @@ class IncidentForm(FlaskForm):
             ('territorial', 'Материал направлен по территориальному признаку'),
         ], validators=[Optional()])
     case_number = StringField('Номер заведённого дела', validators=[Optional(), Length(max=64)])
+    location = StringField('Место происшествия', validators=[Optional(), Length(max=255)])
     submit = SubmitField('Сохранить')
 
 
@@ -273,6 +275,7 @@ def incident_add():
                 registration_date=form.registration_date.data,
                 description=form.description.data,
                 incident_type=form.incident_type.data,
+                location=form.location.data or None,
             )
             db.session.add(inc)
             db.session.flush()
@@ -316,6 +319,7 @@ def incident_edit(id):
             inc.registration_date = form.registration_date.data
             inc.description = form.description.data
             inc.incident_type = form.incident_type.data
+            inc.location = form.location.data or None
 
             if inc.decision:
                 inc.decision.decision_type = form.decision_type.data
