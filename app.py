@@ -14,6 +14,10 @@ from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
 db = SQLAlchemy(app)
+
+from flask_migrate import Migrate
+migrate = Migrate(app, db)
+
 csrf = CSRFProtect(app)
 
 login_manager = LoginManager()
@@ -47,6 +51,7 @@ class Incident(db.Model):
     registration_date = db.Column(db.Date, nullable=False)
     description = db.Column(db.Text, nullable=False)
     incident_type = db.Column(db.String(128), nullable=False)
+    location = db.Column(db.String(255), nullable=True)
 
     decision = db.relationship('Decision', backref='incident', uselist=False, cascade='all, delete-orphan')
     participations = db.relationship('IncidentPerson', backref='incident', cascade='all, delete-orphan')
@@ -69,6 +74,7 @@ class Person(db.Model):
     middle_name = db.Column(db.String(64), nullable=True)
     address = db.Column(db.String(256), nullable=False)
     convictions_count = db.Column(db.Integer, nullable=False, default=0)
+    phone = db.Column(db.String(20), nullable=True)
 
     participations = db.relationship('IncidentPerson', backref='person', cascade='all, delete-orphan')
 
@@ -134,6 +140,7 @@ class IncidentForm(FlaskForm):
             ('territorial', 'Материал направлен по территориальному признаку'),
         ], validators=[Optional()])
     case_number = StringField('Номер заведённого дела', validators=[Optional(), Length(max=64)])
+    location = StringField('Место происшествия', validators=[Optional(), Length(max=255)])
     submit = SubmitField('Сохранить')
 
 
@@ -144,6 +151,7 @@ class PersonForm(FlaskForm):
     middle_name = StringField('Отчество', validators=[Optional(), Length(max=64)])
     address = StringField('Адрес', validators=[DataRequired(), Length(max=256)])
     convictions_count = IntegerField('Количество судимостей', validators=[InputRequired(), NumberRange(min=0)])
+    phone = StringField('Телефон', validators=[Optional(), Length(max=20)])
     submit = SubmitField('Сохранить')
 
 
@@ -273,6 +281,7 @@ def incident_add():
                 registration_date=form.registration_date.data,
                 description=form.description.data,
                 incident_type=form.incident_type.data,
+                location=form.location.data or None,
             )
             db.session.add(inc)
             db.session.flush()
@@ -316,6 +325,7 @@ def incident_edit(id):
             inc.registration_date = form.registration_date.data
             inc.description = form.description.data
             inc.incident_type = form.incident_type.data
+            inc.location = form.location.data or None
 
             if inc.decision:
                 inc.decision.decision_type = form.decision_type.data
@@ -377,6 +387,7 @@ def person_add():
                 middle_name=form.middle_name.data,
                 address=form.address.data,
                 convictions_count=form.convictions_count.data,
+                phone=form.phone.data or None,
             )
             db.session.add(p)
             db.session.commit()
@@ -408,6 +419,7 @@ def person_edit(id):
             p.middle_name = form.middle_name.data
             p.address = form.address.data
             p.convictions_count = form.convictions_count.data
+            p.phone = form.phone.data or None
             db.session.commit()
             flash('Данные лица обновлены.', 'success')
             return redirect(url_for('persons'))
@@ -561,6 +573,13 @@ def admin_user_delete(id):
         flash('Пользователь удалён.', 'info')
     return redirect(url_for('admin_users'))
 
+
+# ==================== HEALTHCHECK ====================
+
+@app.route('/health')
+def health():
+    return {'status': 'healthy', 'service': 'eventregistry'}, 200
+    
 
 # ==================== ЗАПУСК ====================
 
