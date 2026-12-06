@@ -14,6 +14,10 @@ SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
+CREATE TABLE public.alembic_version (
+    version_num character varying(32) NOT NULL
+);
+
 CREATE TABLE public.decisions (
     decision_id integer NOT NULL,
     incident_id integer NOT NULL,
@@ -113,6 +117,9 @@ ALTER TABLE ONLY public.incidents ALTER COLUMN incident_id SET DEFAULT nextval('
 ALTER TABLE ONLY public.persons ALTER COLUMN person_id SET DEFAULT nextval('public.persons_person_id_seq'::regclass);
 
 ALTER TABLE ONLY public.users ALTER COLUMN user_id SET DEFAULT nextval('public.users_user_id_seq'::regclass);
+
+ALTER TABLE ONLY public.alembic_version
+    ADD CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num);
 
 ALTER TABLE ONLY public.decisions
     ADD CONSTRAINT decisions_incident_id_key UNIQUE (incident_id);
