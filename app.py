@@ -14,6 +14,10 @@ from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
 db = SQLAlchemy(app)
+
+from flask_migrate import Migrate
+migrate = Migrate(app, db)
+
 csrf = CSRFProtect(app)
 
 login_manager = LoginManager()
