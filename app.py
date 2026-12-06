@@ -74,6 +74,7 @@ class Person(db.Model):
     middle_name = db.Column(db.String(64), nullable=True)
     address = db.Column(db.String(256), nullable=False)
     convictions_count = db.Column(db.Integer, nullable=False, default=0)
+    phone = db.Column(db.String(20), nullable=True)
 
     participations = db.relationship('IncidentPerson', backref='person', cascade='all, delete-orphan')
 
@@ -150,6 +151,7 @@ class PersonForm(FlaskForm):
     middle_name = StringField('Отчество', validators=[Optional(), Length(max=64)])
     address = StringField('Адрес', validators=[DataRequired(), Length(max=256)])
     convictions_count = IntegerField('Количество судимостей', validators=[InputRequired(), NumberRange(min=0)])
+    phone = StringField('Телефон', validators=[Optional(), Length(max=20)])
     submit = SubmitField('Сохранить')
 
 
@@ -385,6 +387,7 @@ def person_add():
                 middle_name=form.middle_name.data,
                 address=form.address.data,
                 convictions_count=form.convictions_count.data,
+                phone=form.phone.data or None,
             )
             db.session.add(p)
             db.session.commit()
@@ -416,6 +419,7 @@ def person_edit(id):
             p.middle_name = form.middle_name.data
             p.address = form.address.data
             p.convictions_count = form.convictions_count.data
+            p.phone = form.phone.data or None
             db.session.commit()
             flash('Данные лица обновлены.', 'success')
             return redirect(url_for('persons'))
