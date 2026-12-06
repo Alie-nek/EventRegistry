@@ -78,7 +78,8 @@ CREATE TABLE public.persons (
     first_name character varying(64) NOT NULL,
     middle_name character varying(64),
     address character varying(256) NOT NULL,
-    convictions_count integer NOT NULL
+    convictions_count integer NOT NULL,
+    phone character varying(20)
 );
 
 CREATE SEQUENCE public.persons_person_id_seq
